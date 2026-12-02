@@ -27,6 +27,18 @@ bonus.
 - **Game over** shows your final score, best score, the wave you reached,
   and exactly which threat killed you. Press Space to retry — instantly.
 
+## Two ways to play
+
+- **CLASSIC** — the pure arcade game above: three lives, escalating waves,
+  no help coming.
+- **ROGUELIKE** — pick it on the title screen (◀ ▶ or click). Same rink,
+  but every cleared wave opens a **draft**: choose 1 of 3 upgrade cards
+  (keys 1–3 or click) and the perk stacks for the whole run — longer
+  dashes, heavier knockbacks, a slower-burning combo, wider grazes, an
+  AEGIS shield that refuses one death, chain surges, extra lives. Death
+  is permanent: the game-over card prints your full run summary — score,
+  wave reached, killer, and every perk you collected.
+
 Entry for the make.fun bounty
 [Best Arcade Game](https://make.fun/bounty/best-arcade-game-20261201-2000).
 The game is plain static files under `game/` (open `game/index.html` in

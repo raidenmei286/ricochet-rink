@@ -5,6 +5,7 @@ import { createSeededRandom } from "./random.js";
 export const GameMode = {
   TITLE: "title",
   PLAYING: "playing",
+  DRAFT: "draft",
   GAMEOVER: "gameover",
 };
 
@@ -32,6 +33,23 @@ export function createGameState(seed) {
     shake: 0,
     time: 0,
     staged: false,
+    // Roguelike run structure: title picks a mode, perks stack for the run.
+    modeChoice: "classic",
+    nextRunType: "classic",
+    runType: "classic",
+    perks: [],
+    shield: 0,
+    comboWindow: 3.0,
+    mods: {
+      dashTimeMul: 1,
+      dashCooldownMul: 1,
+      knockMul: 1,
+      flyTimeBonus: 0,
+      grazeReach: 0,
+      grazePoints: 25,
+      scoreMul: 1,
+    },
+    draftChoices: [],
   };
 }
 

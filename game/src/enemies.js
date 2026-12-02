@@ -136,8 +136,91 @@ function pathShape(ctx, kind, r) {
   }
 }
 
+// Inner linework that makes each silhouette read as a built thing, not a
+// stamp: panel lines, hubs, eyes and facets in ink and paper.
+function drawEnemyDetail(ctx, enemy, kind, r) {
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = COLORS.ink;
+  if (kind === "square") {
+    ctx.strokeRect(-r + 8, -r + 8, r * 2 - 16, r * 2 - 16);
+    ctx.fillStyle = COLORS.paper;
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  } else if (kind === "chevron") {
+    ctx.beginPath();
+    ctx.moveTo(r - 4, 0);
+    ctx.lineTo(-r + 9, -r + 9);
+    ctx.lineTo(-r + 16, 0);
+    ctx.lineTo(-r + 9, r - 9);
+    ctx.closePath();
+    ctx.strokeStyle = COLORS.paper;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.fillStyle = COLORS.ink;
+    ctx.beginPath();
+    ctx.arc(r - 8, 0, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (kind === "ring") {
+    ctx.fillStyle = COLORS.ink;
+    ctx.beginPath();
+    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = COLORS.paper;
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    const sx = Math.cos(enemy.spin) * (r - 5);
+    const sy = Math.sin(enemy.spin) * (r - 5);
+    ctx.fillStyle = COLORS.dangerDark;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.stroke();
+  } else {
+    // diamond facets
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -r - 1);
+    ctx.lineTo(0, r + 1);
+    ctx.moveTo(-r - 1, 0);
+    ctx.lineTo(r + 1, 0);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = COLORS.paper;
+    ctx.beginPath();
+    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+
 export function drawEnemy(ctx, enemy) {
   const kind = ENEMY_SILHOUETTES[enemy.type];
+  // Flying bodies drag ink speed streaks behind them.
+  if (enemy.flying) {
+    const speed = Math.hypot(enemy.vx, enemy.vy) || 1;
+    const ux = enemy.vx / speed;
+    const uy = enemy.vy / speed;
+    ctx.strokeStyle = COLORS.ink;
+    for (const off of [-9, 0, 9]) {
+      const px = -uy * off;
+      const py = ux * off;
+      ctx.globalAlpha = off === 0 ? 0.5 : 0.3;
+      ctx.lineWidth = off === 0 ? 3.5 : 2.5;
+      ctx.beginPath();
+      ctx.moveTo(enemy.x + px, enemy.y + py);
+      ctx.lineTo(enemy.x + px - ux * 44, enemy.y + py - uy * 44);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
   ctx.save();
   ctx.translate(enemy.x, enemy.y);
   let angle = 0;
@@ -165,6 +248,14 @@ export function drawEnemy(ctx, enemy) {
   ctx.lineWidth = 5;
   ctx.strokeStyle = COLORS.ink;
   ctx.stroke();
+  // Specular highlight, top-left, like light on enamel.
+  ctx.globalAlpha = 0.3;
+  ctx.fillStyle = COLORS.white;
+  ctx.beginPath();
+  ctx.arc(-enemy.radius * 0.36, -enemy.radius * 0.36, enemy.radius * 0.26, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  drawEnemyDetail(ctx, enemy, kind, enemy.radius);
   ctx.restore();
   // Charger telegraph: flashing vermilion outline anyone can read.
   if (enemy.type === "charger" && enemy.state === "telegraph") {

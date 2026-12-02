@@ -3,11 +3,18 @@
 // the game's own pieces (same spawner, same player, same scoring fields),
 // rendered by the game's own renderer — the states are reachable in play.
 
-import { GameMode, transitionTo, addFloatingText } from "./state.js";
+import { GameMode, transitionTo, addFloatingText, burstParticles } from "./state.js";
 import { createPlayer } from "./player.js";
 import { spawnEnemy } from "./enemies.js";
 import { knockEnemyFlying } from "./physics.js";
 import { COLORS, ENEMY_LABELS } from "./palette.js";
+import { PERKS, recomputeMods } from "./perks.js";
+
+function stagePerks(state, owned) {
+  state.runType = "roguelike";
+  state.perks = owned.map(([id, count]) => ({ id, count }));
+  recomputeMods(state);
+}
 
 function stagePlayer(state, x, y, dashing) {
   const p = createPlayer(x, y);
@@ -75,7 +82,28 @@ function stageEscalation(state) {
   transitionTo(state, GameMode.PLAYING);
 }
 
+function stageDraft(state) {
+  // Roguelike, wave 4 just cleared: the draft is open over the empty rink,
+  // two perks already owned, an AEGIS charge on the HUD.
+  stagePerks(state, [["dash", 1], ["aegis", 1]]);
+  state.shield = 1;
+  state.wave = 4;
+  state.score = 28750;
+  state.lives = 2;
+  state.chainKills = 6;
+  state.comboTimer = 1.4;
+  stagePlayer(state, 640, 430, false);
+  state.enemies = [];
+  state.draftChoices = [PERKS.impact, PERKS.combo, PERKS.life];
+  burstParticles(state, 640, 430, COLORS.gold, 14);
+  addFloatingText(state, 640, 356, "+2300", 36, COLORS.danger);
+  transitionTo(state, GameMode.DRAFT);
+}
+
 function stagePeak(state) {
+  // Roguelike peak: wave 9, four perks deep, shield up, combo x9.
+  stagePerks(state, [["dash", 2], ["surge", 1], ["combo", 1]]);
+  state.shield = 1;
   state.wave = 9;
   state.score = 91875;
   state.lives = 1;
@@ -101,15 +129,17 @@ function stagePeak(state) {
 }
 
 function stageGameover(state) {
-  state.wave = 8;
-  state.score = 47650;
-  state.best = 47650;
+  // A dead roguelike run: the card carries the whole run summary.
+  stagePerks(state, [["dash", 2], ["impact", 1], ["aegis", 1], ["combo", 1], ["surge", 2]]);
+  state.wave = 11;
+  state.score = 86420;
+  state.best = 86420;
   state.lives = 0;
-  state.killedBy = "charger";
+  state.killedBy = "spinner";
   stagePlayer(state, 560, 430, false);
   const layout = [
     ["chaser", 180, 180], ["charger", 1080, 200], ["chaser", 1020, 620],
-    ["orbiter", 220, 640], ["chaser", 880, 120],
+    ["orbiter", 220, 640], ["spinner", 880, 120],
   ];
   state.enemies = layout.map(([type, x, y]) => spawnEnemy(state.rng, type, x, y));
   transitionTo(state, GameMode.GAMEOVER);
@@ -118,6 +148,7 @@ function stageGameover(state) {
 const STAGERS = {
   cover: stageCover,
   escalation: stageEscalation,
+  draft: stageDraft,
   peak: stagePeak,
   gameover: stageGameover,
 };

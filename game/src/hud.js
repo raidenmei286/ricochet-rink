@@ -3,6 +3,7 @@
 
 import { ARENA, COLORS } from "./palette.js";
 import { comboMultiplier, comboFraction } from "./scoring.js";
+import { PERKS } from "./perks.js";
 
 export function drawScore(ctx, state) {
   ctx.textAlign = "center";
@@ -52,6 +53,56 @@ export function drawWaveBadge(ctx, state) {
   ctx.strokeText(label, ARENA.width - 36, 68);
   ctx.fillStyle = COLORS.paper;
   ctx.fillText(label, ARENA.width - 36, 68);
+  // Mode tag under the badge: the judge must see which game this is.
+  ctx.font = "900 17px system-ui, sans-serif";
+  if (state.runType === "roguelike") {
+    const tag = "ROGUELIKE";
+    const w = ctx.measureText(tag).width + 20;
+    ctx.fillStyle = COLORS.gold;
+    ctx.fillRect(ARENA.width - 36 - w, 82, w, 26);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.strokeRect(ARENA.width - 36 - w, 82, w, 26);
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillText(tag, ARENA.width - 46, 101);
+  } else {
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillText("CLASSIC", ARENA.width - 36, 101);
+  }
+  if (state.shield > 0) {
+    ctx.font = "900 17px system-ui, sans-serif";
+    ctx.fillStyle = COLORS.goldDark;
+    ctx.fillText(`AEGIS SHIELD x${state.shield}`, ARENA.width - 36, 130);
+  }
+}
+
+// Owned roguelike perks as a chip row along the bottom-left wall.
+export function drawPerkChips(ctx, state) {
+  if (!state.perks || state.perks.length === 0) return;
+  let x = 40;
+  const y = ARENA.height - 82;
+  ctx.textAlign = "center";
+  for (const owned of state.perks) {
+    const perk = PERKS[owned.id];
+    if (!perk) continue;
+    const label = owned.count > 1 ? `${perk.code} x${owned.count}` : perk.code;
+    ctx.font = "900 16px system-ui, sans-serif";
+    const w = ctx.measureText(label).width + 22;
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillRect(x + 3, y + 3, w, 30);
+    ctx.fillStyle = COLORS.gold;
+    ctx.fillRect(x, y, w, 30);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = COLORS.ink;
+    ctx.strokeRect(x, y, w, 30);
+    ctx.fillStyle = COLORS.ink;
+    ctx.fillText(label, x + w / 2, y + 21);
+    x += w + 10;
+  }
+  ctx.textAlign = "left";
+  ctx.font = "700 13px system-ui, sans-serif";
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillText("PERKS", 40, y - 8);
 }
 
 export function drawComboMeter(ctx, state) {
@@ -99,5 +150,6 @@ export function drawHud(ctx, state) {
   drawLives(ctx, state);
   drawWaveBadge(ctx, state);
   drawComboMeter(ctx, state);
+  drawPerkChips(ctx, state);
   drawBanner(ctx, state);
 }

@@ -6,6 +6,9 @@ let confirmQueued = false;
 let mouseX = 640;
 let mouseY = 400;
 let mouseDown = false;
+let clickQueued = null;
+let digitQueued = 0;
+let toggleQueued = 0;
 
 export function bindKeyboardAndMouse(canvas) {
   window.addEventListener("keydown", (e) => {
@@ -16,6 +19,9 @@ export function bindKeyboardAndMouse(canvas) {
     if (!keys.has(k)) {
       if (k === " " || k === "shift") dashQueued = true;
       if (k === " " || k === "enter") confirmQueued = true;
+      if (k >= "1" && k <= "3") digitQueued = Number(k);
+      if (k === "arrowleft" || k === "a") toggleQueued = -1;
+      if (k === "arrowright" || k === "d") toggleQueued = 1;
     }
     keys.add(k);
   });
@@ -25,14 +31,38 @@ export function bindKeyboardAndMouse(canvas) {
     mouseX = ((e.clientX - r.left) / r.width) * canvas.width;
     mouseY = ((e.clientY - r.top) / r.height) * canvas.height;
   });
-  canvas.addEventListener("mousedown", () => {
+  canvas.addEventListener("mousedown", (e) => {
     mouseDown = true;
     dashQueued = true;
     confirmQueued = true;
+    const r = canvas.getBoundingClientRect();
+    clickQueued = {
+      x: ((e.clientX - r.left) / r.width) * canvas.width,
+      y: ((e.clientY - r.top) / r.height) * canvas.height,
+    };
   });
   window.addEventListener("mouseup", () => {
     mouseDown = false;
   });
+}
+
+// One-shot queues for menus: title mode toggle, draft digit picks, clicks.
+export function takeToggle() {
+  const t = toggleQueued;
+  toggleQueued = 0;
+  return t;
+}
+
+export function takeDigit() {
+  const d = digitQueued;
+  digitQueued = 0;
+  return d;
+}
+
+export function takeClick() {
+  const c = clickQueued;
+  clickQueued = null;
+  return c;
 }
 
 export function movementVector() {

@@ -4,13 +4,16 @@
 
 export const COLORS = {
   paper: "#F2EDE4",
+  paperWarm: "#E8DFC9",
   paperDot: "#DCD4C2",
+  faint: "#C9BC9C",
   ink: "#141414",
   player: "#2B3A8F",
   playerLight: "#5B6FD6",
   danger: "#E2452B",
   dangerDark: "#B02E18",
   gold: "#D9A441",
+  goldDark: "#9C7422",
   white: "#FFFFFF",
 };
 

@@ -15,20 +15,24 @@ export function comboMultiplier(state) {
 }
 
 // One kill: extends the chain, refreshes the risk meter, returns the points
-// actually awarded (base chain points times the current multiplier).
+// actually awarded (base chain points times the current multiplier, times
+// any roguelike CHAIN SURGE bonus).
 export function addChainScore(state) {
   const idx = state.chainIndex;
-  const pts = chainPoints(idx) * comboMultiplier(state);
+  const pts = Math.round(
+    chainPoints(idx) * comboMultiplier(state) * (state.mods?.scoreMul ?? 1),
+  );
   state.score += pts;
   state.chainIndex += 1;
   state.chainKills += 1;
-  state.comboTimer = COMBO_WINDOW;
+  state.comboTimer = state.comboWindow ?? COMBO_WINDOW;
   return pts;
 }
 
 export function grazeBonus(state) {
-  state.score += GRAZE_POINTS;
-  return GRAZE_POINTS;
+  const pts = state.mods?.grazePoints ?? GRAZE_POINTS;
+  state.score += pts;
+  return pts;
 }
 
 // The risk meter drains over ~3 s without a kill; when it empties the chain
@@ -45,5 +49,5 @@ export function decayCombo(state, dt) {
 }
 
 export function comboFraction(state) {
-  return state.comboTimer / COMBO_WINDOW;
+  return state.comboTimer / (state.comboWindow ?? COMBO_WINDOW);
 }
