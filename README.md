@@ -2,8 +2,9 @@
 
 [![make.fun bounty](https://img.shields.io/badge/make.fun-Best%20Arcade%20Game-E2452B)](https://make.fun/bounty/best-arcade-game-20261201-2000)
 
-A single-screen dash-pool arcade game on bone paper: you are an ultramarine
-puck in a walled rink, and the only way to score is to start a riot.
+A single-screen dash-pool arcade game on bone paper: you are Pip, a little
+ultramarine skater in a walled rink, and the only way to score is to start
+a riot.
 
 **The one rule:** dash into a foe to knock it flying — a flying foe kills
 every foe it touches, chaining. Chain kills raise your combo multiplier,
@@ -17,13 +18,13 @@ bonus.
 - **Dash:** Space, Shift, or mouse click — toward your movement, or toward
   the mouse when standing still. While dashing you are lethal; while not
   dashing, one touch from a live foe costs a life.
-- **Lives:** 3, shown as puck icons top-left. Score is top-centre, the wave
-  number top-right, combo multiplier and risk meter under the score.
+- **Lives:** 3, shown as Pip-head icons top-left. Score is top-centre, the
+  wave number top-right, combo multiplier and risk meter under the score.
 - **Waves:** clear the rink to advance. A new threat arrives every few
-  waves with a banner: the **CHASER** (square) steers at you, the
-  **CHARGER** (chevron) flashes a telegraph then charges straight, the
-  **ORBITER** (ring) curves around you, and the **SPINNER** (diamond) is
-  simply fast.
+  waves with a banner: **GNASH** the horned brute waddles straight at you,
+  **BORIS** the boar paws the ice, flashes a telegraph, then charges,
+  **OCULO** the one-eyed watcher curves around you with his imp
+  satellites, and **TIZZY** the spiky gremlin is simply fast — and spins.
 - **Game over** shows your final score, best score, the wave you reached,
   and exactly which threat killed you. Press Space to retry — instantly.
 

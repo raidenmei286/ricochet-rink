@@ -1,6 +1,8 @@
-// player.js — the ultramarine puck: snappy acceleration, friction, dash.
+// player.js — Pip the skater: snappy acceleration, friction, dash.
+// His body is drawn by characters.js; this file owns how he moves.
 
 import { COLORS } from "./palette.js";
+import { drawSkaterFigure, drawSkaterGhost } from "./characters.js";
 import { clampToArena } from "./physics.js";
 import { movementVector, mousePosition } from "./input.js";
 import { playDashSound } from "./audio.js";
@@ -24,6 +26,7 @@ export function createPlayer(x, y) {
     dashDirY: 0,
     invulnTimer: 0,
     trail: [],
+    anim: 0,
     alive: true,
   };
 }
@@ -78,6 +81,7 @@ export function updatePlayerMovement(player, dt) {
   }
   player.x += player.vx * dt;
   player.y += player.vy * dt;
+  player.anim += dt * (2.2 + Math.hypot(player.vx, player.vy) * 0.045);
   if (player.dashTimer > 0) player.dashTimer -= dt;
   if (player.dashCooldown > 0) player.dashCooldown -= dt;
   if (player.invulnTimer > 0) player.invulnTimer -= dt;
@@ -87,69 +91,27 @@ export function updatePlayerMovement(player, dt) {
 }
 
 export function drawPlayer(ctx, player) {
-  // Dash trail: fading ultramarine ghosts with ink rims, shrinking away.
+  // Dash trail: fading skater ghosts, scarf and all, shrinking away.
   for (let i = player.trail.length - 1; i >= 1; i -= 1) {
     const t = player.trail[i];
     if (!t.dashing) continue;
     const shrink = 1 - i / (player.trail.length + 4);
-    ctx.globalAlpha = 0.13 + 0.1 * shrink;
-    ctx.fillStyle = COLORS.player;
-    ctx.beginPath();
-    ctx.arc(t.x, t.y, (player.radius - 3) * shrink + 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = 0.1 * shrink;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = COLORS.ink;
-    ctx.stroke();
+    drawSkaterGhost(ctx, t.x, t.y, (player.radius - 3) * shrink + 4, 0.16 + 0.12 * shrink);
   }
   ctx.globalAlpha = 1;
   if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 12) % 2 === 0) {
     ctx.globalAlpha = 0.45;
   }
-  // Risograph colour plate, offset under the ink plate.
-  ctx.fillStyle = COLORS.playerLight;
-  ctx.beginPath();
-  ctx.arc(player.x + 2, player.y + 2, player.radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = COLORS.player;
-  ctx.beginPath();
-  ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = COLORS.ink;
-  ctx.stroke();
-  // Machined detail: inner ring, hub and a specular highlight arc.
-  ctx.lineWidth = 3.5;
-  ctx.strokeStyle = COLORS.playerLight;
-  ctx.beginPath();
-  ctx.arc(player.x, player.y, player.radius - 8, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = COLORS.white;
-  ctx.globalAlpha *= 0.55;
-  ctx.beginPath();
-  ctx.arc(player.x, player.y, player.radius - 4, Math.PI * 0.95, Math.PI * 1.5);
-  ctx.stroke();
-  ctx.globalAlpha = player.invulnTimer > 0 && Math.floor(player.invulnTimer * 12) % 2 === 0 ? 0.45 : 1;
-  ctx.fillStyle = COLORS.white;
-  ctx.beginPath();
-  ctx.arc(player.x, player.y, 4.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = COLORS.ink;
-  ctx.beginPath();
-  ctx.arc(player.x, player.y, 2, 0, Math.PI * 2);
-  ctx.fill();
-  // Direction pip.
-  ctx.fillStyle = COLORS.white;
-  ctx.beginPath();
-  ctx.arc(
-    player.x + player.dashDirX * 11,
-    player.y + player.dashDirY * 11,
-    4.5,
-    0,
-    Math.PI * 2,
-  );
-  ctx.fill();
+  // Pip himself: he faces his travel, and leans into a dash.
+  const speed = Math.hypot(player.vx, player.vy);
+  let face = player.dashDirX >= 0 ? 1 : -1;
+  if (!isDashing(player) && Math.abs(player.vx) > 30) face = player.vx >= 0 ? 1 : -1;
+  const bob = speed > 30 && !isDashing(player) ? Math.sin(player.anim * 2.2) * 1.6 : 0;
+  drawSkaterFigure(ctx, player.x, player.y + bob, 1, {
+    face,
+    dashing: isDashing(player),
+    t: player.anim,
+  });
   ctx.globalAlpha = 1;
   if (isDashing(player)) {
     ctx.lineWidth = 4;

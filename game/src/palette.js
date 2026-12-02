@@ -1,4 +1,4 @@
-// palette.js — the Ricochet Rink risograph palette and enemy silhouettes.
+// palette.js — the Ricochet Rink risograph palette and the cast list.
 // Bone paper, one ink, one hero colour, one danger colour. Vermilion is
 // reserved ONLY for lethal threats so a glance always reads the danger.
 
@@ -23,17 +23,11 @@ export const ARENA = {
   wall: 28,
 };
 
-// One unmistakable silhouette per enemy type.
-export const ENEMY_SILHOUETTES = {
-  chaser: "square",
-  charger: "chevron",
-  orbiter: "ring",
-  spinner: "diamond",
-};
-
+// One unmistakable creature per enemy type — the cast the banners and
+// the game-over card name. The bodies themselves live in characters.js.
 export const ENEMY_LABELS = {
-  chaser: "CHASER",
-  charger: "CHARGER",
-  orbiter: "ORBITER",
-  spinner: "SPINNER",
+  chaser: "GNASH",
+  charger: "BORIS",
+  orbiter: "OCULO",
+  spinner: "TIZZY",
 };

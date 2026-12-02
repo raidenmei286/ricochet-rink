@@ -55,7 +55,7 @@ function nextWave(state) {
   const intro = introduceNewThreat(state.wave);
   if (intro) {
     state.bannerText = `NEW THREAT: ${ENEMY_LABELS[intro]}`;
-    state.bannerSub = "WATCH ITS SHAPE — EVERY SHAPE MOVES DIFFERENTLY";
+    state.bannerSub = "EVERY CREATURE MOVES DIFFERENTLY — LEARN ITS TELL";
   } else {
     state.bannerText = `WAVE ${state.wave}`;
     state.bannerSub = "";

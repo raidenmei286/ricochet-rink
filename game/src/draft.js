@@ -4,6 +4,7 @@
 
 import { ARENA, COLORS } from "./palette.js";
 import { perkCount } from "./perks.js";
+import { drawSkaterFigure, drawFoeHead } from "./characters.js";
 
 const PANEL = { x: 190, y: 178, w: 900, h: 444 };
 const CARD_W = 264;
@@ -110,4 +111,8 @@ export function drawDraft(ctx, state) {
     PANEL.y + 90,
   );
   state.draftChoices.forEach((perk, i) => drawCard(ctx, state, perk, i));
+  // The cast crowds the panel: Pip stands on its top edge to make the
+  // pick, and Tizzy peeks over the corner hoping it is a bad one.
+  drawSkaterFigure(ctx, PANEL.x + 62, PANEL.y - 24, 0.85, { face: 1, t: state.time });
+  drawFoeHead(ctx, "spinner", PANEL.x + PANEL.w - 52, PANEL.y - 14, 17, state.time);
 }

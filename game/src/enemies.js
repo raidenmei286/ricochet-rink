@@ -1,7 +1,10 @@
 // enemies.js — the four vermilion threats. Each type has its own movement
-// brain and its own silhouette so the danger is readable at a glance.
+// brain and its own creature in characters.js (Gnash, Boris, Oculo,
+// Tizzy), so the danger is readable at a glance. This file owns the
+// brains and the hitboxes; characters.js owns the bodies.
 
-import { COLORS, ENEMY_SILHOUETTES } from "./palette.js";
+import { COLORS } from "./palette.js";
+import { drawFoe } from "./characters.js";
 import { clampToArena } from "./physics.js";
 import { randRange } from "./random.js";
 
@@ -27,6 +30,7 @@ export function spawnEnemy(rng, type, x, y) {
     orbitPhase: randRange(rng, 0, Math.PI * 2),
     grazed: false,
     flashTimer: 0,
+    anim: randRange(rng, 0, Math.PI * 2),
   };
 }
 
@@ -94,6 +98,8 @@ const UPDATERS = {
 };
 
 export function updateEnemy(enemy, player, dt) {
+  // Animation clock for waddles, hoof-pumps and fin flaps — cosmetic only.
+  enemy.anim += dt * (enemy.flying ? 3 : 3.4 + Math.hypot(enemy.vx, enemy.vy) * 0.05);
   if (enemy.flying) {
     enemy.flyingTimer -= dt;
     enemy.spin += dt * 14;
@@ -112,97 +118,7 @@ export function updateEnemy(enemy, player, dt) {
   clampToArena(enemy);
 }
 
-function pathShape(ctx, kind, r) {
-  ctx.beginPath();
-  if (kind === "square") {
-    ctx.rect(-r, -r, r * 2, r * 2);
-  } else if (kind === "chevron") {
-    ctx.moveTo(r + 6, 0);
-    ctx.lineTo(-r, -r);
-    ctx.lineTo(-r + 9, 0);
-    ctx.lineTo(-r, r);
-    ctx.closePath();
-  } else if (kind === "ring") {
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-    ctx.moveTo(r - 10, 0);
-    ctx.arc(0, 0, r - 10, 0, Math.PI * 2, true);
-  } else {
-    // diamond
-    ctx.moveTo(0, -r - 3);
-    ctx.lineTo(r + 3, 0);
-    ctx.lineTo(0, r + 3);
-    ctx.lineTo(-r - 3, 0);
-    ctx.closePath();
-  }
-}
-
-// Inner linework that makes each silhouette read as a built thing, not a
-// stamp: panel lines, hubs, eyes and facets in ink and paper.
-function drawEnemyDetail(ctx, enemy, kind, r) {
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = COLORS.ink;
-  if (kind === "square") {
-    ctx.strokeRect(-r + 8, -r + 8, r * 2 - 16, r * 2 - 16);
-    ctx.fillStyle = COLORS.paper;
-    ctx.beginPath();
-    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-  } else if (kind === "chevron") {
-    ctx.beginPath();
-    ctx.moveTo(r - 4, 0);
-    ctx.lineTo(-r + 9, -r + 9);
-    ctx.lineTo(-r + 16, 0);
-    ctx.lineTo(-r + 9, r - 9);
-    ctx.closePath();
-    ctx.strokeStyle = COLORS.paper;
-    ctx.lineWidth = 4;
-    ctx.stroke();
-    ctx.fillStyle = COLORS.ink;
-    ctx.beginPath();
-    ctx.arc(r - 8, 0, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-  } else if (kind === "ring") {
-    ctx.fillStyle = COLORS.ink;
-    ctx.beginPath();
-    ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = COLORS.paper;
-    ctx.beginPath();
-    ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
-    ctx.fill();
-    const sx = Math.cos(enemy.spin) * (r - 5);
-    const sy = Math.sin(enemy.spin) * (r - 5);
-    ctx.fillStyle = COLORS.dangerDark;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = COLORS.ink;
-    ctx.stroke();
-  } else {
-    // diamond facets
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(0, -r - 1);
-    ctx.lineTo(0, r + 1);
-    ctx.moveTo(-r - 1, 0);
-    ctx.lineTo(r + 1, 0);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = COLORS.paper;
-    ctx.beginPath();
-    ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
-}
-
 export function drawEnemy(ctx, enemy) {
-  const kind = ENEMY_SILHOUETTES[enemy.type];
   // Flying bodies drag ink speed streaks behind them.
   if (enemy.flying) {
     const speed = Math.hypot(enemy.vx, enemy.vy) || 1;
@@ -221,42 +137,9 @@ export function drawEnemy(ctx, enemy) {
     }
     ctx.globalAlpha = 1;
   }
-  ctx.save();
-  ctx.translate(enemy.x, enemy.y);
-  let angle = 0;
-  if (enemy.type === "charger") {
-    angle = Math.atan2(enemy.vy, enemy.vx);
-    if (enemy.state === "charge" || enemy.state === "telegraph") {
-      angle = Math.atan2(
-        enemy.state === "charge" ? enemy.dashVy : enemy.vy,
-        enemy.state === "charge" ? enemy.dashVx : enemy.vx,
-      );
-    }
-  }
-  if (enemy.type === "spinner" || enemy.flying) angle = enemy.spin;
-  ctx.rotate(angle);
-  // Colour plate offset under the ink plate (risograph signature).
-  ctx.save();
-  ctx.translate(2, 2);
-  pathShape(ctx, kind, enemy.radius);
-  ctx.fillStyle = COLORS.dangerDark;
-  ctx.fill("evenodd");
-  ctx.restore();
-  pathShape(ctx, kind, enemy.radius);
-  ctx.fillStyle = COLORS.danger;
-  ctx.fill("evenodd");
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = COLORS.ink;
-  ctx.stroke();
-  // Specular highlight, top-left, like light on enamel.
-  ctx.globalAlpha = 0.3;
-  ctx.fillStyle = COLORS.white;
-  ctx.beginPath();
-  ctx.arc(-enemy.radius * 0.36, -enemy.radius * 0.36, enemy.radius * 0.26, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  drawEnemyDetail(ctx, enemy, kind, enemy.radius);
-  ctx.restore();
+  // The creature itself — horns, tusks, fins and all — lives in
+  // characters.js. Tumbling flyers arrive there with spiral eyes.
+  drawFoe(ctx, enemy);
   // Charger telegraph: flashing vermilion outline anyone can read.
   if (enemy.type === "charger" && enemy.state === "telegraph") {
     if (Math.floor(enemy.flashTimer * 14) % 2 === 0) {

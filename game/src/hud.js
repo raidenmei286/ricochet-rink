@@ -1,7 +1,8 @@
-// hud.js — score top-centre in chunky numerals, lives top-left as puck
-// icons, WAVE badge top-right, combo multiplier + draining risk meter.
+// hud.js — score top-centre in chunky numerals, lives top-left as Pip
+// head icons, WAVE badge top-right, combo multiplier + draining risk meter.
 
 import { ARENA, COLORS } from "./palette.js";
+import { drawSkaterHead } from "./characters.js";
 import { comboMultiplier, comboFraction } from "./scoring.js";
 import { PERKS } from "./perks.js";
 
@@ -25,19 +26,7 @@ export function drawLives(ctx, state) {
   ctx.fillStyle = COLORS.ink;
   ctx.fillText("LIVES", 36, 24);
   for (let i = 0; i < state.lives; i++) {
-    const x = 52 + i * 40;
-    const y = 56;
-    ctx.fillStyle = COLORS.playerLight;
-    ctx.beginPath();
-    ctx.arc(x + 2, y + 2, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = COLORS.player;
-    ctx.beginPath();
-    ctx.arc(x, y, 14, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = COLORS.ink;
-    ctx.stroke();
+    drawSkaterHead(ctx, 52 + i * 40, 56, 14);
   }
 }
 

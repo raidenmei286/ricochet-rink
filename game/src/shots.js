@@ -65,7 +65,7 @@ function stageEscalation(state) {
   state.comboTimer = 1.2;
   const player = stagePlayer(state, 640, 560, false);
   // Wave 8's real mix (6 chasers, 3 chargers, 2 orbiters), placed in the
-  // open rink so every silhouette reads and the HUD stays clear.
+  // open rink so every creature reads and the HUD stays clear.
   const layout = [
     ["chaser", 200, 210], ["chaser", 420, 640], ["chaser", 1080, 620],
     ["chaser", 240, 470], ["chaser", 1010, 180], ["chaser", 520, 200],
@@ -76,7 +76,7 @@ function stageEscalation(state) {
   const charger = state.enemies.find((e) => e.type === "charger");
   charger.state = "telegraph";
   charger.flashTimer = 0.3;
-  state.bannerText = "NEW THREAT: CHARGER";
+  state.bannerText = "NEW THREAT: BORIS";
   state.bannerSub = "IT FLASHES, THEN IT CHARGES — DASH THROUGH IT";
   state.bannerTimer = 99;
   transitionTo(state, GameMode.PLAYING);
